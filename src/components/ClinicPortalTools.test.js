@@ -99,5 +99,6 @@ test('clinic booking requires a patient, blocks failed availability and reports 
  expect(await screen.findByRole('alert')).toHaveTextContent('That slot is no longer available.');
  const call = global.fetch.mock.calls.find(([, options]) => options?.method === 'POST');
  expect(JSON.parse(call[1].body).user_id).toBe('42');
+ expect(JSON.parse(call[1].body).amount).toBe(500);
  expect(screen.queryByText('Booking Successful!')).toBeNull();
 });

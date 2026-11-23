@@ -1,3 +1,4 @@
+import { appointmentPrice } from '../../utils/appointmentPricing';
 
 import PatientAccount from '../../components/PatientAccount';
 import PatientDialog from "../../components/PatientDialog";
@@ -1046,7 +1047,7 @@ function AppointmentsPage() {
                 <div>Booked On</div>
                 <div>Service</div>
                 <div>Dentist</div>
-                <div>Base Price</div>
+                <div>Pricing</div>
                 <div style={{ textAlign: "center" }}>Status</div>
               </div>
             )}
@@ -1151,10 +1152,7 @@ function AppointmentsPage() {
                             fontSize: "14px",
                           }}
                         >
-                          ₱
-                          {appt.amount
-                            ? parseFloat(appt.amount).toLocaleString()
-                            : "0"}
+                          {appointmentPrice(appt)}
                         </div>
                       </div>
                     </div>
@@ -1210,10 +1208,7 @@ function AppointmentsPage() {
                         {appt.dentist_name}
                       </div>
                       <div style={{ color: "#28a745", fontWeight: "700" }}>
-                        ₱
-                        {appt.amount
-                          ? parseFloat(appt.amount).toLocaleString()
-                          : "0"}
+                        {appointmentPrice(appt)}
                       </div>
                       <div
                         style={{

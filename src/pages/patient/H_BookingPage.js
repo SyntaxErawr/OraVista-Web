@@ -1,3 +1,4 @@
+import { SERVICE_CATEGORIES as servicesData, PRICING_NOTICE } from "../../data/clinicCatalog";
 import PatientAccount from '../../components/PatientAccount';
 import PatientDialog from "../../components/PatientDialog";
 import BrandWordmark from "../../components/BrandWordmark";
@@ -24,25 +25,6 @@ import { API_BASE_URL } from "../../config/api";
 import { isPastClinicSlot } from "../../utils/clinicAppointments";
 import useCurrentTime from "../../hooks/useCurrentTime";
 
-const servicesData = {
-  "General Dentistry": [
-    { name: "Oral Prophylaxis", price: 1500, duration: "(30 mins)" },
-    { name: "Restoration", price: 1200, duration: "(1hr)" },
-    { name: "Extraction", price: 1000, duration: "(1hr)" },
-  ],
-  Orthodontics: [
-    { name: "Braces Installation", price: 35000, duration: "(1hr)" },
-    { name: "Braces Adjustment", price: 1000, duration: "(30 mins)" },
-    { name: "Veneers", price: 15000, duration: "(2hrs)" },
-  ],
-  "Restorative Treatment": [
-    { name: "Root Canal (RCT)", price: 8000, duration: "(2hrs)" },
-    { name: "Wisdom Tooth Surgery", price: 10000, duration: "(3hrs)" },
-    { name: "Dentures", price: 5000, duration: "(30 mins)" },
-    { name: "Fixed Bridge", price: 12000, duration: "(2hrs)" },
-    { name: "Teeth Whitening", price: 7000, duration: "(1hr 30mins)" },
-  ],
-};
 
 function BookingPage() {
   const navigate = useNavigate();
@@ -269,15 +251,8 @@ function BookingPage() {
     return 30;
   };
 
-  const getSelectedServicePrice = () => {
-    if (!bookingData.mainService || !bookingData.specificService) return 0;
-    const svc = servicesData[bookingData.mainService].find(
-      (s) => s.name === bookingData.specificService,
-    );
-    return svc ? svc.price : 0;
-  };
-
-  const selectedServicePrice = getSelectedServicePrice();
+  const selectedService = servicesData[bookingData.mainService]?.find(service => service.name === bookingData.specificService);
+  const selectedServicePrice = selectedService?.price ?? 0;
   const canSubmitBooking = Boolean(userData.id && bookingData.date && bookingData.time && !isPastClinicSlot(bookingData.date, bookingData.time, now) &&
     (isReschedule || (bookingData.mainService && bookingData.specificService && bookingData.dentist)));
 
@@ -660,7 +635,7 @@ function BookingPage() {
               <p style={{ fontSize: "14px", margin: "5px 0" }}>
                 <strong>Time:</strong> {bookingData.time} - {endTimeStr}
               </p>
-              <p
+              {!isReschedule && <p
                 style={{
                   fontSize: "15px",
                   margin: "10px 0 0 0",
@@ -668,10 +643,11 @@ function BookingPage() {
                   fontWeight: "800",
                 }}
               >
-                <strong>Base Price:</strong> ₱
-                {selectedServicePrice.toLocaleString()}
-              </p>
+                <strong>Pricing:</strong> {selectedService?.priceLabel || "Confirmed by clinic"}
+              </p>}
             </div>
+            {!isReschedule && selectedService?.priceNote && <p className="ov-pricing-note">{selectedService.priceNote}</p>}
+            {!isReschedule && <p className="ov-pricing-note">{PRICING_NOTICE}</p>}
             {rescheduleError && <p className="ov-inline-error" role="alert">{rescheduleError}</p>}
             <div style={{ display: "flex", gap: "10px" }}>
               <button
@@ -929,10 +905,12 @@ function BookingPage() {
                           {type.name} {type.duration}
                         </span>
                         <span style={{ flexShrink: 0, marginLeft: "8px" }}>
-                          ₱{type.price.toLocaleString()}
+                          {type.priceLabel}
                         </span>
                       </button>
                     ))}
+                  {!isReschedule && selectedService?.priceNote && <p className="ov-pricing-note">{selectedService.priceNote}</p>}
+                  {!isReschedule && <p className="ov-pricing-note">{PRICING_NOTICE}</p>}
                   {!bookingData.mainService && (
                     <p
                       style={{

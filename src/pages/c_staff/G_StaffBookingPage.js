@@ -1,3 +1,4 @@
+import { SERVICE_CATEGORIES as servicesData, PRICING_NOTICE } from "../../data/clinicCatalog";
 import ClinicPageTitle from '../../components/ClinicPageTitle';
 import { readClinicUser } from '../../utils/clinicAppointments';
 import { PortalSearch, RoleNotifications } from '../../components/ClinicPortalTools';
@@ -82,25 +83,6 @@ function StaffBookingPage() {
   const mockSchedule = generateWeekdaySchedule();
 
   // UPDATED: Services Data with Pricing
-  const servicesData = {
-    "General Dentistry": [
-      { name: "Oral Prophylaxis", price: 1500, duration: "(30 mins)" },
-      { name: "Restoration", price: 1200, duration: "(1hr)" },
-      { name: "Extraction", price: 1000, duration: "(1hr)" }
-    ],
-    "Orthodontics": [
-      { name: "Braces Installation", price: 35000, duration: "(1hr)" },
-      { name: "Braces Adjustment", price: 1000, duration: "(30 mins)" },
-      { name: "Veneers", price: 15000, duration: "(2hrs)" }
-    ],
-    "Restorative Treatment": [
-      { name: "Root Canal (RCT)", price: 8000, duration: "(2hrs)" },
-      { name: "Wisdom Tooth Surgery", price: 10000, duration: "(3hrs)" },
-      { name: "Dentures", price: 5000, duration: "(30 mins)" },
-      { name: "Fixed Bridge", price: 12000, duration: "(2hrs)" },
-      { name: "Teeth Whitening", price: 7000, duration: "(1hr 30mins)" }
-    ]
-  };
 
   // NEW: Fetch Dentists & Branches Dynamically
   useEffect(() => {
@@ -187,13 +169,8 @@ function StaffBookingPage() {
   };
 
   // NEW: Find price for the currently selected service
-  const getSelectedServicePrice = () => {
-    if (!bookingData.mainService || !bookingData.specificService) return 0;
-    const svc = servicesData[bookingData.mainService].find(s => s.name === bookingData.specificService);
-    return svc ? svc.price : 0;
-  };
-
-  const selectedServicePrice = getSelectedServicePrice();
+  const selectedService = servicesData[bookingData.mainService]?.find(service => service.name === bookingData.specificService);
+  const selectedServicePrice = selectedService?.price ?? 0;
 
   const fetchBookedSlots = useCallback(async () => {
     const version = ++availabilityVersion.current;
@@ -375,9 +352,11 @@ function StaffBookingPage() {
                         display: "flex", justifyContent: "space-between"
                       }}>
                       <span>{type.name} {type.duration}</span>
-                      <span>₱{type.price.toLocaleString()}</span>
+                      <span>{type.priceLabel}</span>
                     </button>
                   ))}
+                  {selectedService?.priceNote && <p className="ov-pricing-note">{selectedService.priceNote}</p>}
+                  <p className="ov-pricing-note">{PRICING_NOTICE}</p>
                 </div>
               </div>
 
@@ -474,8 +453,10 @@ function StaffBookingPage() {
               <p style={{ fontSize: "14px", margin: "5px 0" }}><strong>Dentist:</strong> {bookingData.dentist}</p>
               <p style={{ fontSize: "14px", margin: "5px 0" }}><strong>Date:</strong> {bookingData.date}</p>
               <p style={{ fontSize: "14px", margin: "5px 0" }}><strong>Time:</strong> {bookingData.time} - {endTimeStr}</p>
-              <p style={{ fontSize: "15px", margin: "10px 0 0 0", color: "#28a745", fontWeight: "800" }}><strong>Base Price:</strong> ₱{selectedServicePrice.toLocaleString()}</p>
+              <p style={{ fontSize: "15px", margin: "10px 0 0 0", color: "#28a745", fontWeight: "800" }}><strong>Pricing:</strong> {selectedService?.priceLabel || "Confirmed by clinic"}</p>
             </div>
+            {selectedService?.priceNote && <p className="ov-pricing-note">{selectedService.priceNote}</p>}
+            <p className="ov-pricing-note">{PRICING_NOTICE}</p>
             <div style={{ display: "flex", gap: "10px" }}>
               <button disabled={isSubmitting} onClick={() => setShowConfirmModal(false)} style={{ flex: 1, padding: "12px", borderRadius: "10px", border: "1px solid #ccc", cursor: "pointer", background: "white" }}>Cancel</button>
               <button onClick={handleFinalSubmit} disabled={!canBook || isSubmitting} style={{ "--ov-on-color": "var(--ov-ink)", flex: 1, padding: "12px", borderRadius: "10px", border: "none", backgroundColor: "var(--ov-primary)", color: "var(--ov-on-color, #fff)", cursor: "pointer" }}>{isSubmitting ? 'Saving...' : 'Confirm'}</button>

@@ -837,3 +837,5 @@ p { line-height: 1.65; }
 .ov-audit-changes { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ov-audit-changes :is(th, td) { text-align: left; padding: 10px; border: 1px solid var(--ov-border); vertical-align: top; overflow-wrap: anywhere; font-size: 13px; }
 .ov-audit-changes thead { background: var(--ov-soft); }
+
+.ov-pricing-note { margin: 10px 0; color: var(--ov-muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }

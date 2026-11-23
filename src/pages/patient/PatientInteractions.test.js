@@ -118,7 +118,7 @@ test("successful booking keeps the existing endpoint and appointment payload", a
   expect(request[0]).toMatch(/\/api\/book-appointment$/);
   expect(JSON.parse(request[1].body)).toEqual({
     user_id: 7, service_type: "Oral Prophylaxis", dentist_name: "Dra. Theresa Madrid",
-    appointment_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), appointment_time: "10:00 AM", amount: 1500, branch: "Gil Puyat, Pasay",
+    appointment_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), appointment_time: "10:00 AM", amount: 500, branch: "Gil Puyat, Pasay",
   });
 });
 
@@ -333,4 +333,28 @@ test('a selected slot expires on clock refresh and a pending confirmation cannot
   act(() => window.dispatchEvent(new Event('focus')));
   expect(screen.getByRole('button', { name: /^10:30 AM/ })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Confirm Appointment' })).toBeDisabled();
+});
+
+test.each([
+  ['General Dentistry','Oral Prophylaxis','Starts ₱500',500],
+  ['Orthodontics','Braces Installation','₱4,000 down payment',4000],
+  ['Restorative Treatment','Root Canal (RCT)','Case to Case',0],
+])('patient booking retains the clinic pricing label for %s / %s', async (category, service, label, amount) => {
+  global.fetch.mockImplementation(async (url, options) => options?.method === 'POST' ? reply({booking_ref:'OV-PRICE'}) : reply([]));
+  render(<BookingPage />);
+  fireEvent.change(screen.getAllByRole('combobox')[0],{target:{value:category}});
+  fireEvent.change(screen.getAllByRole('combobox')[1],{target:{value:'Dra. Theresa Madrid'}});
+  fireEvent.click(screen.getByRole('button',{name:new RegExp('^'+service.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}));
+  const date=[...document.querySelectorAll('button[aria-pressed]')].find(button=>!button.disabled);
+  fireEvent.click(date);
+  await waitFor(()=>expect(screen.getByRole('button',{name:/^10:00 AM/})).not.toBeDisabled());
+  fireEvent.click(screen.getByRole('button',{name:/^10:00 AM/}));
+  fireEvent.click(screen.getByRole('button',{name:'Confirm Appointment'}));
+  const dialog=screen.getByRole('dialog',{name:'Confirm Appointment?'});
+  expect(within(dialog).getByText(label)).toBeInTheDocument();
+  expect(within(dialog).queryByText(/₱0(?:\.00)?$/)).not.toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole('button',{name:'Confirm',exact:true}));
+  await screen.findByText('Appointment Booked!');
+  const [,options]=global.fetch.mock.calls.find(([,options])=>options?.method==='POST');
+  expect(JSON.parse(options.body).amount).toBe(amount);
 });
